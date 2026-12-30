@@ -23,3 +23,6 @@ tqdm
 tensorboard
 matplotlib
 prettytable==3.6.0
+
+# Stage 2 (optional, for SMPL 3D mesh export)
+smplx

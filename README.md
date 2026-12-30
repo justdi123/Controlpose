@@ -9,8 +9,9 @@ before 3D reconstruction. At its core is the **Quality-aware Hierarchical Adapta
 Block**, a lightweight predictor that estimates a per-sketch *quality decay factor* ρ and uses
 it to modulate ControlNet's control strength across the denoising U-Net layers.
 
-> The second stage (HPM Head with TR-MoE decoder for 3D mesh reconstruction) is not included
-> in this release and will be published separately.
+> **Stage 2 (Minimal Inference)** is included under [`stage2/`](stage2/) and
+> [`infer_stage2.py`](infer_stage2.py) for running 3D SMPL mesh reconstruction from sketches
+> using the Multi-Head MoE checkpoint (`sketch_body_net_moe_multi_head`).
 
 ---
 
@@ -68,6 +69,11 @@ controlpose-release/
 ├── batch_process_adaptive_quality.py     # batch inference with adaptive ρ
 ├── convert_original_controlnet.py        # convert official ControlNet weights to this config
 ├── share.py / config.py                  # global setup (memory saving, verbosity)
+├── stage2/                               # Stage 2 minimal inference (Multi-Head MoE -> SMPL)
+│   ├── model.py                          # Sketch_Body_Net + checkpoint loader
+│   ├── preprocess.py                     # sketch cropping & ImageNet normalization
+│   └── smpl_utils.py                     # SMPL mesh builder (smplx) & OBJ export
+├── infer_stage2.py                       # Stage 2 CLI inference (single image or folder)
 ├── environment.yaml                      # conda environment
 └── requirements.txt                      # pip dependencies
 ```
@@ -162,6 +168,25 @@ python batch_process_adaptive_quality.py
 Edit `config_params`, `json_file_path`, and `output_dir` at the bottom of the script. Set
 `use_adaptive_rho=False` to fall back to a fixed ρ for comparison. Predicted-ρ statistics are
 saved to `rho_statistics.json` in the output directory.
+
+### 4. Stage 2 inference (Sketch → 3D SMPL Mesh)
+
+Reconstructs 3D SMPL pose, shape, camera parameters (`.npz`), and optionally a 3D mesh
+(`.obj` / `.mtl`, requires `smplx` and `SMPL_NEUTRAL.pkl`) from a single sketch or a directory
+of refined sketches:
+
+```bash
+python infer_stage2.py \
+  --input path/to/sketch.png \
+  --checkpoint path/to/best.pt \
+  --smpl_dir path/to/smpl \
+  --output_dir ./stage2_outputs
+```
+
+Useful options:
+- `--crop_mode auto|resize`: `auto` (default) detects the foreground bounding box and crops to `224×224`; `resize` resizes directly.
+- `--invert`: inverts image colors (`255 - img`) if converting between white-background and black-background sketches.
+- Omit `--smpl_dir` to run pure parameter inference without `smplx` / SMPL files.
 
 ---
 

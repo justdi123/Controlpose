@@ -1,0 +1,34 @@
+# Model weights / checkpoints (several GB — not tracked)
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+models/*.ckpt
+models/*.pth
+models/*.safetensors
+checkpoints/
+
+# Datasets and generated outputs
+training/
+dataset/
+output/
+image_log/
+input/
+test_imgs/
+
+# Logs / runs
+lightning_logs/
+rho_predictor_runs/
+runs/
+*.log
+
+# Caches
+ssim_cache.json
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
